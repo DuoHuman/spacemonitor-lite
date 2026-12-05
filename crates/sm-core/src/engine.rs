@@ -179,6 +179,9 @@ pub struct Engine {
     /// with every journal record and fails the same way (one warning each, not one a minute).
     /// Bounded: cleared at [`GAVE_UP_MAX`].
     gave_up: std::collections::HashSet<FileId>,
+    /// Changes and resolves applied since the start: the index differs from a saved snapshot
+    /// when this moved since the save.
+    revision: u64,
 }
 
 const GAVE_UP_MAX: usize = 100_000;
@@ -195,7 +198,13 @@ impl Engine {
             catch_up: false,
             moves: Vec::new(),
             gave_up: std::collections::HashSet::new(),
+            revision: 0,
         }
+    }
+
+    /// Changes and resolves applied since the start (see the field).
+    pub fn revision(&self) -> u64 {
+        self.revision
     }
 
     /// Renames and moves since the last call: (object, old parent, old name). The new place
@@ -271,6 +280,7 @@ impl Engine {
     pub fn apply<I: IntoIterator<Item = Change>>(&mut self, changes: I, now_ms: u64) {
         for c in changes {
             self.current.changes += 1;
+            self.revision += 1;
             match c {
                 Change::Upsert { id, parent, name, is_dir, sizes, authoritative } => {
                     self.upsert(id, parent, &name, is_dir, sizes, authoritative, now_ms);
@@ -368,12 +378,14 @@ impl Engine {
             match resolver.resolve(id) {
                 Ok(Resolved::Gone) => {
                     stats.gone += 1;
+                    self.revision += 1;
                     self.index.remove(id, &mut self.current);
                     self.pending.remove(&id);
                 }
                 Ok(Resolved::Present(e)) => {
                     stats.resolved += 1;
                     self.current.resolves += 1;
+                    self.revision += 1;
                     let sizes = e.sizes;
                     self.upsert(e.id, e.parent, &e.name, e.is_dir, Some(sizes), true, now_ms);
                     self.index.set_multi_link(e.id, e.extra_links > 0);

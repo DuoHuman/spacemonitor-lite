@@ -223,6 +223,15 @@ impl Monitor {
         MonitorEvent::CaughtUp { away_secs, physical: away.physical, culprit, ms }
     }
 
+    /// The change journal's read position (NTFS): how far the journal has been consumed.
+    pub fn journal_pos(&self) -> Option<u64> {
+        match &self.backend.source {
+            #[cfg(windows)]
+            Source::Ntfs { tail, .. } => Some(tail.next_usn as u64),
+            Source::Scan { .. } => None,
+        }
+    }
+
     /// Milliseconds since [`Monitor::open`] (the engine's clock).
     pub fn now_ms(&self) -> u64 {
         self.start.elapsed().as_millis() as u64
