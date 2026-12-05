@@ -1200,10 +1200,10 @@ fn grow<T>(v: &mut Vec<T>, extra: usize, fine: bool) {
 mod grow_tests {
     #[test]
     fn grows_by_a_sixteenth_not_double() {
-        let mut v: Vec<u8> = Vec::with_capacity(1 << 20);
-        v.resize(1 << 20, 0);
+        let mut v: Vec<u8> = vec![0; 1 << 20];
+        v.shrink_to_fit();
         super::grow(&mut v, 1, true);
-        assert!(v.capacity() >= (1 << 20) + 1 && v.capacity() <= (1 << 20) + (1 << 16) + 64, "{}", v.capacity());
+        assert!(v.capacity() > (1 << 20) && v.capacity() <= (1 << 20) + (1 << 16) + 64, "{}", v.capacity());
         let mut e: Vec<u8> = Vec::new();
         super::grow(&mut e, 10, true);
         assert!(e.capacity() >= 4096);
