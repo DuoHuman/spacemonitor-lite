@@ -105,6 +105,8 @@ pub struct Index {
     big_logical: HashMap<u32, u64>,
     keys: HashMap<u64, u32>,
     free: Vec<u32>,
+    /// Built (finalized or loaded): the arrays then grow by about 1/16, not by doubling.
+    settled: bool,
     names: Vec<u8>,
     garbage: usize,
     root: u32,
@@ -128,6 +130,7 @@ impl Index {
             big_logical: HashMap::new(),
             keys: HashMap::new(),
             free: Vec::new(),
+            settled: false,
             names: Vec::new(),
             garbage: 0,
             root: NO_SLOT,
@@ -240,6 +243,8 @@ impl Index {
             KeyMode::Direct => {
                 let s = u32::try_from(id.key).ok().filter(|&s| s != NO_SLOT)?;
                 if self.nodes.len() <= s as usize {
+                    let (fine, extra) = (self.settled, s as usize + 1 - self.nodes.len());
+                    grow(&mut self.nodes, extra, fine);
                     self.nodes.resize(s as usize + 1, Node::default());
                 }
                 self.nodes[s as usize].gen = id.gen;
@@ -254,6 +259,9 @@ impl Index {
                     }
                     None => {
                         let s = u32::try_from(self.nodes.len()).ok().filter(|&s| s != NO_SLOT)?;
+                        let fine = self.settled;
+                        grow(&mut self.nodes, 1, fine);
+                        grow(&mut self.slot_keys, 1, fine);
                         self.nodes.push(Node::default());
                         self.slot_keys.push(0);
                         s
@@ -270,6 +278,8 @@ impl Index {
         let bytes = name.as_bytes();
         let len = bytes.len().min(u16::MAX as usize);
         let off = self.names.len() as u32;
+        let fine = self.settled;
+        grow(&mut self.names, len, fine);
         self.names.extend_from_slice(&bytes[..len]);
         (off, len as u16)
     }
@@ -504,6 +514,8 @@ impl Index {
         self.slot_keys.shrink_to_fit();
         self.names.shrink_to_fit();
         self.keys.shrink_to_fit();
+        // From here on the arrays grow by about 1/16 (see `grow`).
+        self.settled = true;
     }
 
     // ----- incremental updates ------------------------------------------------------------
@@ -856,6 +868,8 @@ impl Index {
         if root != NO_SLOT && !ix.nodes.get(root as usize).is_some_and(|n| n.live()) {
             return Err(bad("root is not a live node"));
         }
+        // Loaded at its exact size.
+        ix.settled = true;
         Ok(ix)
     }
 }
@@ -1164,5 +1178,34 @@ mod tests {
         ix.finalize();
         let top = ix.largest_dirs(1, 10);
         assert_eq!(top.iter().map(|t| t.0.key).collect::<Vec<_>>(), vec![12, 10]);
+    }
+}
+
+/// Makes room for `extra` more items, growing by about 1/16 of the capacity (at least 4096),
+/// not by doubling, once the index is built (`finalize` or a loaded snapshot); while building,
+/// doubling. The node and name arrays of a drive are hundreds of MB.
+fn grow<T>(v: &mut Vec<T>, extra: usize, fine: bool) {
+    if v.len() + extra > v.capacity() {
+        if fine {
+            let step = (v.capacity() / 16).max(extra).max(4096);
+            v.reserve_exact(step);
+        } else {
+            // Building: amortized doubling (a 1/16 step would copy the arrays ~16 times over).
+            v.reserve(extra);
+        }
+    }
+}
+
+#[cfg(test)]
+mod grow_tests {
+    #[test]
+    fn grows_by_a_sixteenth_not_double() {
+        let mut v: Vec<u8> = Vec::with_capacity(1 << 20);
+        v.resize(1 << 20, 0);
+        super::grow(&mut v, 1, true);
+        assert!(v.capacity() >= (1 << 20) + 1 && v.capacity() <= (1 << 20) + (1 << 16) + 64, "{}", v.capacity());
+        let mut e: Vec<u8> = Vec::new();
+        super::grow(&mut e, 10, true);
+        assert!(e.capacity() >= 4096);
     }
 }

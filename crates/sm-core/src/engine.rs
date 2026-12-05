@@ -404,7 +404,7 @@ impl Engine {
                                 self.gave_up.clear();
                             }
                             if self.gave_up.insert(id) {
-                                tracing::warn!(key = id.key, gen = id.gen, error = %format!("{e:#}"), "resolve_gave_up");
+                                tracing::debug!(key = id.key, gen = id.gen, error = %format!("{e:#}"), "resolve_gave_up");
                             } else {
                                 tracing::debug!(key = id.key, gen = id.gen, error = %format!("{e:#}"), "resolve_gave_up_again");
                             }
@@ -459,6 +459,9 @@ impl Engine {
             b.files = v.into_iter().collect();
         }
         b.dirs.retain(|_, d| d.alloc != 0 || d.moved != 0);
+        // A busy minute grows its maps; kept for a day, they should hold what is left only.
+        b.files.shrink_to_fit();
+        b.dirs.shrink_to_fit();
         self.history.push_back(b);
         while self.history.len() > self.cfg.history_minutes {
             self.history.pop_front();
