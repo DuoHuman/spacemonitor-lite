@@ -1,0 +1,31 @@
+[package]
+name = "sm-lite"
+description = "A small desktop app on the SpaceMonitor engine: where the space on a drive or in a folder is, search, duplicates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# eframe 0.35 needs a newer toolchain than the engine crates.
+rust-version = "1.92"
+publish = false
+
+[[bin]]
+name = "spacemonitor-lite"
+path = "src/main.rs"
+
+[dependencies]
+sm-core.workspace = true
+sm-host-core.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+eframe = { version = "=0.35.0", default-features = false, features = ["default_fonts", "glow", "persistence"] }
+rfd = "=0.18.0"
+
+# Linux: winit needs a display protocol chosen at build time.
+[target.'cfg(target_os = "linux")'.dependencies]
+eframe = { version = "=0.35.0", default-features = false, features = ["default_fonts", "glow", "persistence", "x11", "wayland"] }
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0.8"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_Storage_FileSystem", "Win32_Foundation"] }

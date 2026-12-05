@@ -1,0 +1,20 @@
+[package]
+name = "sm-core"
+description = "Platform-neutral core of SpaceMonitor: size tree index, change engine, culprit search"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# Exposes the in-memory model filesystem used by tests of this and other crates.
+testkit = []
+
+[dependencies]
+anyhow.workspace = true
+regex.workspace = true
+tracing.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+sm-core = { path = ".", features = ["testkit"] }

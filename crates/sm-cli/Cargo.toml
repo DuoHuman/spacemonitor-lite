@@ -1,0 +1,22 @@
+[package]
+name = "sm-cli"
+description = "SpaceMonitor command line: bootstrap, top, tail, watch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "sm"
+path = "src/main.rs"
+
+[dependencies]
+sm-core.workspace = true
+sm-host-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+sm-ntfs.workspace = true
+

@@ -1,0 +1,18 @@
+[package]
+name = "sm-scan"
+description = "Portable directory-walk backend of SpaceMonitor (macOS, Linux, non-NTFS volumes)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sm-core.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+sm-core = { workspace = true, features = ["testkit"] }
+tempfile.workspace = true

@@ -1,0 +1,23 @@
+[package]
+name = "sm-ntfs"
+description = "NTFS backend of SpaceMonitor: MFT bootstrap, USN journal tail, file record resolver"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+# Builders for synthetic MFT records and USN buffers, used by tests.
+testkit = ["sm-core/testkit"]
+
+[dependencies]
+sm-core.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
+[dev-dependencies]
+sm-ntfs = { path = ".", features = ["testkit"] }
+sm-core = { workspace = true, features = ["testkit"] }

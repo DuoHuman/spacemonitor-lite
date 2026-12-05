@@ -1,0 +1,27 @@
+[package]
+name = "sm-host-core"
+description = "Host layer of the SpaceMonitor engine: targets, NTFS and directory backends, live monitor, snapshots, duplicates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+sm-core.workspace = true
+sm-scan.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+xxhash-rust.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+sm-ntfs.workspace = true
+windows-sys.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

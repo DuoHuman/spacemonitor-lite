@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = ["crates/sm-core", "crates/sm-ntfs", "crates/sm-scan", "crates/sm-host-core", "crates/sm-cli", "crates/sm-lite", "crates/sm-lite-mcp"]
+
+[workspace.package]
+license = "MIT OR Apache-2.0"
+version = "0.1.5"
+edition = "2021"
+rust-version = "1.80"
+
+[workspace.dependencies]
+sm-core = { path = "crates/sm-core" }
+sm-ntfs = { path = "crates/sm-ntfs" }
+sm-scan = { path = "crates/sm-scan" }
+sm-host-core = { path = "crates/sm-host-core" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+tempfile = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+# `regex:` search terms (sm-core).
+regex = { version = "1.12", default-features = false, features = ["std", "perf", "unicode-case", "unicode-perl"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# xxh3-128 for duplicate detection; no dependencies, edition 2018 (builds on 1.77).
+xxhash-rust = { version = "0.8.21", default-features = false, features = ["xxh3"] }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Registry",
+    "Win32_System_RestartManager",
+    "Win32_System_Threading",
+    "Win32_System_Diagnostics_Etw",
+    "Win32_System_Performance",
+    "Win32_System_Ioctl",
+    "Win32_System_Power",
+    "Win32_System_SystemServices",
+    "Win32_System_Time",
+    "Win32_System_EventLog",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+debug = 1
