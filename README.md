@@ -60,6 +60,19 @@ The index of the last run is saved, so the next start opens in seconds. Settings
 snapshots and logs live in `%LOCALAPPDATA%\SpaceMonitorLite`
 (`~/Library/Application Support/SpaceMonitorLite`, `$XDG_DATA_HOME/spacemonitorlite`).
 
+## Screenshots
+
+On a demo folder of typical build and agent leftovers.
+
+| | |
+|---|---|
+| ![Overview](docs/images/overview.webp) | ![Storage](docs/images/storage.webp) |
+| **Overview**: free space, the largest folders, large new files, programs by memory | **Storage**: the open folder as a map and a table, largest first |
+| ![Processes](docs/images/processes.webp) | ![Search](docs/images/search.webp) |
+| **Processes**: programs by memory, CPU or disk, the heaviest highlighted | **Search**: by name, Everything-like syntax |
+| ![Duplicates](docs/images/dupes.webp) | ![MCP](docs/images/mcp.webp) |
+| **Duplicates**: same size, then the same content | **MCP**: a ready line for Claude Code, Codex and JSON configs |
+
 ## MCP server for AI agents
 
 ```text
